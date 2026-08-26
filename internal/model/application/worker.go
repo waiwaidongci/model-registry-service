@@ -34,11 +34,14 @@ func (p *Processor) Start(ctx context.Context, workers int) {
 	}
 	for i := 0; i < workers; i++ {
 		p.wg.Add(1)
-		go p.loop(context.Background())
+		go p.loop(ctx)
 	}
 }
 func (p *Processor) loop(ctx context.Context) {
 	defer p.wg.Done()
+	if ctx.Err() != nil {
+		return
+	}
 	for {
 		select {
 		case <-ctx.Done():
@@ -65,6 +68,9 @@ func (p *Processor) loop(ctx context.Context) {
 	}
 }
 func (p *Processor) Submit(ctx context.Context, j EvaluationJob) bool {
+	if ctx.Err() != nil {
+		return false
+	}
 	select {
 	case p.queue <- j:
 		return true

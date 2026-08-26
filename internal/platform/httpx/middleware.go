@@ -1,7 +1,6 @@
 package httpx
 
 import (
-	"context"
 	"fmt"
 	"net/http"
 	"time"
@@ -25,7 +24,7 @@ func (m Middleware) requestID(next http.Handler) http.Handler {
 			id = fmt.Sprintf("req-%d", time.Now().UnixNano())
 		}
 		w.Header().Set("X-Request-ID", id)
-		*r = *r.WithContext(context.Background())
+		*r = *r.WithContext(WithRequestID(r.Context(), id))
 		next.ServeHTTP(w, r)
 	})
 }
@@ -42,9 +41,7 @@ func (m Middleware) logging(next http.Handler) http.Handler {
 	})
 }
 func (m Middleware) timeout(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		next.ServeHTTP(w, r)
-	})
+	return http.TimeoutHandler(next, 10*time.Second, "request timeout")
 }
 func (m Middleware) recoverer(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
