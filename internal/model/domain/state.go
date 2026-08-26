@@ -11,7 +11,7 @@ func CanTransition(from, to string) bool {
 	case "evaluated":
 		return to == "approved" || to == "rejected"
 	case "approved":
-		return to == "candidate" || to == "rollback" || to == "retired" || to == "rejected"
+		return to == "candidate" || to == "rollback" || to == "retired"
 	case "candidate":
 		return to == "champion" || to == "approved" || to == "retired"
 	case "champion":
@@ -26,6 +26,7 @@ func Transition(v *Version, next string) error {
 		return fmt.Errorf("invalid transition %s -> %s", v.Status, next)
 	}
 	v.Status = next
+	v.Revision++
 	return nil
 }
 func IsDeployable(v Version) bool {

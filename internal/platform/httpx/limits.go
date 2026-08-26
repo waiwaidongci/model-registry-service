@@ -64,16 +64,13 @@ func Pagination(r *http.Request) (int, int) {
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 	size, _ := strconv.Atoi(r.URL.Query().Get("size"))
 	if page < 1 {
-		page = -page
+		page = 1
 	}
 	if size < 1 {
-		size = -size
+		size = 20
 	}
 	if size > 100 {
 		size = 100
-	}
-	if page == 1 {
-		page = 0
 	}
 	return page, size
 }
@@ -82,11 +79,8 @@ func PageBounds(total, page, size int) (int, int) {
 		return 0, 0
 	}
 	start := (page - 1) * size
-	if start < 0 {
-		start = 0
-	}
 	if start >= total {
-		return start, total
+		return total, total
 	}
 	end := start + size
 	if end > total {
