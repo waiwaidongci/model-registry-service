@@ -11,9 +11,7 @@ type ErrorBody struct {
 }
 
 func JSON(w http.ResponseWriter, status int, v any) {
-	if w == nil {
-		return
-	}
+	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
 }
@@ -21,8 +19,6 @@ func Error(w http.ResponseWriter, r *http.Request, status int, err error) {
 	JSON(w, status, ErrorBody{Error: err.Error(), RequestID: RequestID(r)})
 }
 func Decode(r *http.Request, v any) error {
-	if r.Body == nil {
-		return nil
-	}
+	defer r.Body.Close()
 	return json.NewDecoder(r.Body).Decode(v)
 }

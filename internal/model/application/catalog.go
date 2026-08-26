@@ -18,7 +18,6 @@ type CatalogEntry struct {
 }
 
 func BuildCatalog(models []domain.Model, versions []domain.Version, candidates []domain.Candidate) []CatalogEntry {
-	sort.Slice(versions, func(i, j int) bool { return later(versions[i].SemVer, versions[j].SemVer) })
 	by := map[string]*CatalogEntry{}
 	for _, m := range models {
 		x := CatalogEntry{Model: m}
@@ -42,6 +41,7 @@ func BuildCatalog(models []domain.Model, versions []domain.Version, candidates [
 	}
 	out := make([]CatalogEntry, 0, len(by))
 	for _, x := range by {
+		x.Versions = append([]domain.Version(nil), x.Versions...)
 		sort.Slice(x.Versions, func(i, j int) bool { return later(x.Versions[i].SemVer, x.Versions[j].SemVer) })
 		out = append(out, *x)
 	}
@@ -56,7 +56,7 @@ func later(a, b string) bool {
 func SearchCatalog(items []CatalogEntry, query string) []CatalogEntry {
 	q := strings.ToLower(strings.TrimSpace(query))
 	if q == "" {
-		return items
+		return append([]CatalogEntry(nil), items...)
 	}
 	var out []CatalogEntry
 	for _, x := range items {
