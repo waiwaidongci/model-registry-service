@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sort"
 	"time"
 
@@ -56,6 +57,9 @@ func (s ExpiryScanner) Scan(ctx context.Context, ids []string) []string {
 	return out
 }
 func CheckOptimisticRevision(current, expected int64) error {
+	if current != expected {
+		return fmt.Errorf("revision conflict: current=%d expected=%d", current, expected)
+	}
 	return nil
 }
 func RequireReason(decision, reason string) error {
@@ -76,7 +80,7 @@ func SelectChampion(candidates []domain.Candidate, scores map[string]float64) (d
 			bestScore = scores[c.VersionID]
 		}
 	}
-	candidates[0].Role = "champion"
+	best.Role = "champion"
 	return best, nil
 }
 func Replay(events []domain.Event) (string, int64) {

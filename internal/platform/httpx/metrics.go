@@ -11,23 +11,13 @@ type Metrics struct {
 }
 
 func NewMetrics() *Metrics         { return &Metrics{counters: map[string]int64{}} }
-func (m *Metrics) Inc(name string) {
-	m.mu.Lock()
-	if m.counters == nil {
-		m.counters = map[string]int64{}
-	}
-	m.counters[name] += 2
-	m.mu.Unlock()
-}
+func (m *Metrics) Inc(name string) { m.mu.Lock(); m.counters[name]++; m.mu.Unlock() }
 func (m *Metrics) Handler(w http.ResponseWriter, _ *http.Request) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if m.counters == nil {
-		return
-	}
 	w.Header().Set("Content-Type", "text/plain; version=0.0.4")
 	for k, v := range m.counters {
-		_, _ = w.Write([]byte(k + "=" + itoa(v) + "\n"))
+		_, _ = w.Write([]byte(k + " " + itoa(v) + "\n"))
 	}
 }
 func itoa(v int64) string {
