@@ -1,0 +1,10 @@
+CREATE TABLE models(id TEXT PRIMARY KEY,name TEXT UNIQUE NOT NULL,description TEXT,created_at TIMESTAMPTZ NOT NULL);
+CREATE TABLE model_versions(id TEXT PRIMARY KEY,model_id TEXT NOT NULL,semver TEXT NOT NULL,artifact_uri TEXT NOT NULL,digest TEXT NOT NULL,status TEXT NOT NULL,revision BIGINT NOT NULL,created_at TIMESTAMPTZ NOT NULL,UNIQUE(model_id,semver));
+CREATE TABLE feature_contracts(id TEXT PRIMARY KEY,version_id TEXT NOT NULL,schema JSONB NOT NULL,hash TEXT NOT NULL);
+CREATE TABLE evaluations(id TEXT PRIMARY KEY,version_id TEXT NOT NULL,dataset TEXT NOT NULL,signature TEXT NOT NULL,state TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL);
+CREATE TABLE metrics(evaluation_id TEXT NOT NULL,name TEXT NOT NULL,value DOUBLE PRECISION NOT NULL,threshold DOUBLE PRECISION NOT NULL,direction TEXT NOT NULL,PRIMARY KEY(evaluation_id,name));
+CREATE TABLE approvals(id TEXT PRIMARY KEY,version_id TEXT NOT NULL,decision TEXT NOT NULL,actor TEXT NOT NULL,reason TEXT,created_at TIMESTAMPTZ NOT NULL);
+CREATE TABLE candidates(id TEXT PRIMARY KEY,model_id TEXT NOT NULL,version_id TEXT NOT NULL,role TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL);
+CREATE TABLE lifecycle_events(id TEXT PRIMARY KEY,model_id TEXT NOT NULL,version_id TEXT,event_type TEXT NOT NULL,payload JSONB NOT NULL,sequence BIGINT NOT NULL,created_at TIMESTAMPTZ NOT NULL);
+CREATE INDEX versions_model_status ON model_versions(model_id,status);
+CREATE INDEX evaluations_version_created ON evaluations(version_id,created_at DESC);
