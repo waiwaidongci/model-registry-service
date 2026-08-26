@@ -1,0 +1,9 @@
+server:
+  addr: ":8096"
+  read_timeout: "5s"
+  write_timeout: "5s"
+  shutdown_timeout: "10s"
+governance:
+  signature_required: true
+  signature_secret: "development-secret-change-me"
+  model_expiry: "8760h"
