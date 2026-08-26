@@ -161,7 +161,11 @@ func (h *Handler) evaluation(w http.ResponseWriter, r *http.Request, id string) 
 	}
 	ev, e := h.svc.ReportEvaluation(r.Context(), id, in)
 	if e != nil {
-		httpx.Error(w, r, 400, e)
+		status := 400
+		if errors.Is(e, domain.ErrSignature) || strings.Contains(e.Error(), "signature") {
+			status = 401
+		}
+		httpx.Error(w, r, status, e)
 		return
 	}
 	httpx.JSON(w, 201, ev)

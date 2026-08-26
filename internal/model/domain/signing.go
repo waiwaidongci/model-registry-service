@@ -5,8 +5,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 )
+
+var ErrSignature = errors.New("signature error")
 
 type SignedEvaluation struct {
 	VersionID string   `json:"version_id"`
@@ -24,11 +27,11 @@ func SignEvaluation(x SignedEvaluation, secret []byte) string {
 func VerifyEvaluationSignature(x SignedEvaluation, signature string, secret []byte) error {
 	actual, err := hex.DecodeString(signature)
 	if err != nil {
-		return fmt.Errorf("decode signature: %v", err)
+		return fmt.Errorf("%w: decode signature: %w", ErrSignature, err)
 	}
 	expected, _ := hex.DecodeString(SignEvaluation(x, secret))
 	if !hmac.Equal(actual, expected) {
-		return fmt.Errorf("signature mismatch: %v", actual)
+		return fmt.Errorf("%w: signature mismatch", ErrSignature)
 	}
 	return nil
 }
