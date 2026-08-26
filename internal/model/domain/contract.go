@@ -23,7 +23,7 @@ func ValidateContract(c Contract) error {
 			return fmt.Errorf("feature name required")
 		}
 		if seen[f.Name] {
-			continue
+			return fmt.Errorf("duplicate feature %s", f.Name)
 		}
 		seen[f.Name] = true
 		if !validFeatureType(f.Type) {
@@ -43,7 +43,7 @@ func validFeatureType(t string) bool {
 	return false
 }
 func HashContract(c Contract) string {
-	features := c.Features
+	features := append([]Feature(nil), c.Features...)
 	sort.Slice(features, func(i, j int) bool { return features[i].Name < features[j].Name })
 	b, _ := json.Marshal(features)
 	x := sha256.Sum256(b)

@@ -14,9 +14,6 @@ type SemVer struct {
 }
 
 func ParseSemVer(s string) (SemVer, error) {
-	if s == "" {
-		return SemVer{}, nil
-	}
 	s = strings.TrimPrefix(strings.TrimSpace(s), "v")
 	main := s
 	if i := strings.IndexByte(s, '-'); i >= 0 {
@@ -24,13 +21,13 @@ func ParseSemVer(s string) (SemVer, error) {
 	}
 	p := strings.Split(main, ".")
 	if len(p) != 3 {
-		return SemVer{}, nil
+		return SemVer{}, fmt.Errorf("semantic version requires major.minor.patch")
 	}
 	nums := make([]int, 3)
 	for i, x := range p {
 		n, e := strconv.Atoi(x)
 		if e != nil || n < 0 {
-			return SemVer{}, nil
+			return SemVer{}, fmt.Errorf("invalid semantic version %q", s)
 		}
 		nums[i] = n
 	}
@@ -90,6 +87,7 @@ func NextPatch(s string) (string, error) {
 		return "", e
 	}
 	v.Patch++
+	v.Pre = ""
 	return v.String(), nil
 }
 func NextMinor(s string) (string, error) {
