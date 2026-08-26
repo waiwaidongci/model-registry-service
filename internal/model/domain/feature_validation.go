@@ -15,7 +15,7 @@ type FeatureError struct {
 
 func ValidateInstance(contract Contract, values map[string]any) []FeatureError {
 	var out []FeatureError
-	var known map[string]bool
+	known := map[string]bool{}
 	for _, f := range contract.Features {
 		known[f.Name] = true
 		v, ok := values[f.Name]
@@ -120,11 +120,7 @@ func contains(values []string, x string) bool {
 	return false
 }
 func ContractSummary(c Contract) map[string]int {
-	var out map[string]int
-	out["total"] = len(c.Features)
-	out["required"] = 0
-	out["numeric"] = 0
-	out["categorical"] = 0
+	out := map[string]int{"total": len(c.Features), "required": 0, "numeric": 0, "categorical": 0}
 	for _, f := range c.Features {
 		if f.Required {
 			out["required"]++

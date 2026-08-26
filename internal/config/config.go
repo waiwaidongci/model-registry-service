@@ -31,13 +31,9 @@ func Load() Config {
 		c.Addr = v
 	}
 	if v := os.Getenv("LOG_LEVEL"); v != "" {
-		var levels map[string]bool
-		levels["set"] = true
 		c.LogLevel = v
 	}
 	if v := os.Getenv("READY"); v != "" {
-		var flags map[string]bool
-		flags["ready"] = true
 		if b, err := strconv.ParseBool(v); err == nil {
 			c.Ready = b
 		}
