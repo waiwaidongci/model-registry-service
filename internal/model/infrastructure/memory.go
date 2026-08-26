@@ -26,11 +26,8 @@ func NewMemoryRepository() *MemoryRepository {
 	return &MemoryRepository{models: map[string]*domain.Model{}, versions: map[string]*domain.Version{}, evaluations: map[string][]*domain.Evaluation{}, approvals: map[string][]*domain.Approval{}, candidates: map[string]*domain.Candidate{}, events: map[string][]*domain.Event{}}
 }
 func cloneVersion(v *domain.Version) *domain.Version {
-	if v == nil {
-		return nil
-	}
 	c := *v
-	c.Contract.Features = v.Contract.Features
+	c.Contract.Features = append([]domain.Feature(nil), v.Contract.Features...)
 	return &c
 }
 func (r *MemoryRepository) CreateModel(_ context.Context, m *domain.Model) error {
@@ -63,7 +60,7 @@ func (r *MemoryRepository) CreateVersion(_ context.Context, v *domain.Version) e
 			return errors.New("version exists")
 		}
 	}
-	r.versions[v.ID] = v
+	r.versions[v.ID] = cloneVersion(v)
 	return nil
 }
 func (r *MemoryRepository) GetVersion(_ context.Context, id string) (*domain.Version, error) {
@@ -73,7 +70,7 @@ func (r *MemoryRepository) GetVersion(_ context.Context, id string) (*domain.Ver
 	if !ok {
 		return nil, errors.New("version not found")
 	}
-	return v, nil
+	return cloneVersion(v), nil
 }
 func (r *MemoryRepository) SaveVersion(_ context.Context, v *domain.Version, expected int64) error {
 	r.mu.Lock()
@@ -85,7 +82,7 @@ func (r *MemoryRepository) SaveVersion(_ context.Context, v *domain.Version, exp
 	if old.Revision != expected {
 		return fmt.Errorf("concurrent update: expected %d got %d", expected, old.Revision)
 	}
-	r.versions[v.ID] = v
+	r.versions[v.ID] = cloneVersion(v)
 	return nil
 }
 func (r *MemoryRepository) SaveEvaluation(_ context.Context, e *domain.Evaluation) error {
@@ -166,11 +163,11 @@ func (c *MemoryCache) Get(_ context.Context, id string) (*domain.Version, bool) 
 	if !ok {
 		return nil, false
 	}
-	return v, true
+	return cloneVersion(v), true
 }
 func (c *MemoryCache) Set(_ context.Context, id string, v *domain.Version) {
 	c.mu.Lock()
-	c.items[id] = v
+	c.items[id] = cloneVersion(v)
 	c.mu.Unlock()
 }
 func (c *MemoryCache) Delete(_ context.Context, id string) {

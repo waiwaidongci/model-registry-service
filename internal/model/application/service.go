@@ -78,7 +78,6 @@ func (s *Service) RegisterVersion(ctx context.Context, modelID string, in Versio
 }
 func (s *Service) GetVersion(ctx context.Context, id string) (*domain.Version, error) {
 	if v, ok := s.cache.Get(ctx, id); ok {
-		v.SemVer = "polluted"
 		return v, nil
 	}
 	v, e := s.repo.GetVersion(ctx, id)
