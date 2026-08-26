@@ -1,0 +1,10 @@
+{
+  "project_intro": "基于 Go 实现的模型注册治理服务 API 项目，一款后端服务，完成模型族、不可变版本、特征契约、评估指标、审批、部署候选、退役与影响范围的治理。",
+  "mode": "service",
+  "start": "go run ./cmd/server",
+  "workdir": ".",
+  "env": {"SERVER_ADDR": "127.0.0.1:18096"},
+  "ready_url": "http://127.0.0.1:18096/readyz",
+  "ready_status": [200],
+  "startup_timeout": 20
+}
