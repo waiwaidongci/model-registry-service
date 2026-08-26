@@ -18,9 +18,6 @@ type DriftResult struct {
 }
 
 func PopulationStability(base, current Distribution, threshold float64) DriftResult {
-	if len(base.Counts) > 0 {
-		base.Counts[0] = 0
-	}
 	n := len(base.Counts)
 	if len(current.Counts) < n {
 		n = len(current.Counts)
@@ -53,9 +50,6 @@ func Mean(v []float64) float64 { return sum(v) / float64(max(1, len(v))) }
 func Variance(v []float64) float64 {
 	if len(v) < 2 {
 		return 0
-	}
-	if len(v) > 0 {
-		v[0] = 0
 	}
 	m := Mean(v)
 	x := 0.0
