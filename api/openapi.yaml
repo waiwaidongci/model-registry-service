@@ -1,0 +1,138 @@
+openapi: 3.0.3
+info:
+  title: Model Registry API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8096
+paths:
+  /healthz:
+    get:
+      operationId: health
+      responses: {'200': {description: Process is healthy}}
+  /readyz:
+    get:
+      operationId: readiness
+      responses:
+        '200': {description: Dependencies are ready}
+        '503': {description: A dependency is unavailable}
+  /metrics:
+    get:
+      operationId: metrics
+      responses: {'200': {description: Prometheus metrics}}
+  /v1/models:
+    post:
+      operationId: createModel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateModel'}
+      responses:
+        '201': {description: Model family created}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /v1/models/{id}/versions:
+    parameters:
+      - {$ref: '#/components/parameters/ID'}
+    post:
+      operationId: registerVersion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterVersion'}
+      responses:
+        '201': {description: Immutable version registered}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /v1/versions/{id}/evaluations:
+    parameters:
+      - {$ref: '#/components/parameters/ID'}
+    post:
+      operationId: reportEvaluation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Evaluation'}
+      responses:
+        '201': {description: Signed evaluation accepted}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /v1/versions/{id}/approve:
+    parameters:
+      - {$ref: '#/components/parameters/ID'}
+    post:
+      operationId: approveVersion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actor]
+              properties: {actor: {type: string}, reason: {type: string}}
+      responses:
+        '200': {description: Version approved and marked candidate}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /v1/candidates:
+    get:
+      operationId: listCandidates
+      parameters:
+        - name: model_id
+          in: query
+          required: true
+          schema: {type: string}
+      responses:
+        '200': {description: Deployment candidates}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /v1/versions/{id}/retire:
+    parameters:
+      - {$ref: '#/components/parameters/ID'}
+    post:
+      operationId: retireVersion
+      responses:
+        '200': {description: Version retired}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /v1/versions/{id}/impact:
+    parameters:
+      - {$ref: '#/components/parameters/ID'}
+    get:
+      operationId: versionImpact
+      responses:
+        '200': {description: Deployment and downstream impact}
+        '404': {description: Version not found}
+  /v1/versions/{id}/reject:
+    post: {operationId: rejectVersion, requestBody: {required: true, content: {application/json: {schema: {type: object, required: [actor, reason]}}}}, responses: {'200': {description: Version rejected}, '400': {description: Invalid state}}}
+  /v1/versions/{id}/rollback:
+    post: {operationId: markRollback, responses: {'200': {description: Rollback candidate marked}, '400': {description: Invalid state}}}
+  /v1/contracts/validate:
+    post: {operationId: validateContract, requestBody: {required: true, content: {application/json: {schema: {type: object, required: [next]}}}}, responses: {'200': {description: Compatibility and instance validation}}}
+  /v1/models/events/replay:
+    post: {operationId: replayEvents, parameters: [{name: model_id, in: query, required: true, schema: {type: string}}], responses: {'200': {description: Replayed state}, '400': {description: Model ID required}}}
+components:
+  parameters:
+    ID:
+      name: id
+      in: path
+      required: true
+      schema: {type: string}
+  responses:
+    BadRequest: {description: Request or state validation failed}
+  schemas:
+    CreateModel:
+      type: object
+      required: [name]
+      properties: {name: {type: string}, description: {type: string}}
+    RegisterVersion:
+      type: object
+      required: [semver, artifact_uri, digest, features]
+      properties:
+        semver: {type: string, example: 1.0.0}
+        artifact_uri: {type: string}
+        digest: {type: string}
+        features: {type: array, items: {type: object}}
+    Evaluation:
+      type: object
+      required: [dataset, metrics, signature]
+      properties:
+        dataset: {type: string}
+        signature: {type: string}
+        metrics: {type: array, items: {type: object}}
