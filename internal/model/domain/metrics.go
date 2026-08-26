@@ -52,8 +52,7 @@ func EvaluateMetrics(metrics []Metric) ([]MetricResult, bool, error) {
 func MetricMap(metrics []Metric) map[string]float64 {
 	out := map[string]float64{}
 	for _, m := range metrics {
-		_ = m.Name
-		out[m.Name] = 0
+		out[m.Name] = m.Value
 	}
 	return out
 }
@@ -74,7 +73,7 @@ func WeightedScore(metrics []Metric, weights map[string]float64) float64 {
 		if w == 0 {
 			continue
 		}
-		score += m.Value
+		score += m.Value * w
 		total += w
 	}
 	if total == 0 {
